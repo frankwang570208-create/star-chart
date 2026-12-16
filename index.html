@@ -42,6 +42,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .cv{width:100%;display:block;border-radius:14px;touch-action:none}
 #skyMove,#skyPolar{max-width:min(100%,900px,calc((100vh - 120px)/.62));margin-inline:auto}
 .pswrap{max-width:min(560px,calc(100vh - 120px));margin:auto}
+.pslegend{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:6px auto 0;padding:4px 12px;border-radius:999px;background:#13224a;color:#fff;font-size:13px;width:max-content;max-width:100%}.pslegend span{display:inline-flex;align-items:center;gap:4px}.pslegend i{display:inline-block;width:var(--d);height:var(--d);border-radius:50%;background:#fff}
 #t-disc .pswrap{max-width:min(800px,calc(100vh - 80px))}
 #t-disc .two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
 @media(max-width:900px){#t-disc .two{grid-template-columns:minmax(0,1fr)}}
@@ -112,9 +113,9 @@ th{background:var(--hd);color:var(--tx)}
 <div class="card">
 <div id="ctlMain"></div>
 <div class="two" style="margin-top:10px">
-<div><div class="pswrap"><canvas id="psMain" class="cv"></canvas></div>
+<div><div class="pswrap"><canvas id="psMain" class="cv"></canvas></div><div class="pslegend"><span><i style="--d:8px"></i>一等星</span><span><i style="--d:6.4px"></i>二等星</span><span><i style="--d:5px"></i>三等星</span><span><i style="--d:3.6px"></i>四等星</span></div>
 <div class="row zoom" data-z="M" style="justify-content:center;margin-top:6px"><span class="lab">放大窗口</span><button data-zz="-">－</button><button data-zz="1">1 倍</button><button data-zz="+">＋</button></div>
-<p class="hint">用手指拖曳星圖盤轉一轉，看日期和時刻怎麼對準。粉紅色三角形指著現在設定的時刻。用兩根手指在星座盤上張開可以放大，兩指一起移動可以看其他地方。</p></div>
+<p class="hint">用手指拖曳星圖盤轉一轉，看日期和時刻怎麼對準。粉紅色箭頭和線指著現在設定的時刻，線碰到的就是日期。外圈每一小格是 1 天，裡面的時刻圈每一小格是 10 分鐘。用兩根手指在星座盤上張開可以放大，放大後日期圈會顯示每一天的數字；兩指一起移動可以看其他地方。</p></div>
 <div><div class="row" style="margin-bottom:6px"><span class="lab">真正的天空</span><span id="skyTitle"></span></div>
 <canvas id="skyMain" class="cv"></canvas>
 <div class="info" id="infoMain">點一下有名字的亮星，看看它的方位和高度角。</div>
@@ -179,7 +180,7 @@ th{background:var(--hd);color:var(--tx)}
 <div class="card">
 <div id="ctlGame"></div>
 <div class="two" style="margin-top:10px">
-<div><div class="pswrap"><canvas id="psGame" class="cv"></canvas></div><div class="row zoom" data-z="G" style="justify-content:center;margin-top:6px"><span class="lab">放大窗口</span><button data-zz="-">－</button><button data-zz="1">1 倍</button><button data-zz="+">＋</button></div></div>
+<div><div class="pswrap"><canvas id="psGame" class="cv"></canvas></div><div class="pslegend"><span><i style="--d:8px"></i>一等星</span><span><i style="--d:6.4px"></i>二等星</span><span><i style="--d:5px"></i>三等星</span><span><i style="--d:3.6px"></i>四等星</span></div><div class="row zoom" data-z="G" style="justify-content:center;margin-top:6px"><span class="lab">放大窗口</span><button data-zz="-">－</button><button data-zz="1">1 倍</button><button data-zz="+">＋</button></div></div>
 <div><div id="gSkyBox" style="display:none"><div class="row" style="margin-bottom:6px"><span class="lab">驗證：真正的天空</span><span id="gSkyTitle"></span></div><canvas id="skyGame" class="cv"></canvas></div>
 <p class="hint" id="gTip">用手指轉動左邊的星座盤，把題目的日期轉到紅線上，再看窗口找答案。答完後，這裡會出現真正的天空讓你驗證。</p></div>
 </div>
@@ -249,17 +250,21 @@ function Planisphere(cv,S,onChange){
  let rot=FACE[S.face]||0,rotT=rot,anim=0;
  self.draw=()=>{
   if(!cv.clientWidth)return;const c=ctxOf(cv),W=cv.clientWidth,cx=W/2,cy=W/2;
-  const RD=W*.495,RM=RD*.87,RS=RM*.92;const P=(a,r)=>[cx+r*Math.sin((a+rot)*R),cy+r*Math.cos((a+rot)*R)];
+  const RD=W*.495,RM=RD*.87,RS=RM*.89;const P=(a,r)=>[cx+r*Math.sin((a+rot)*R),cy+r*Math.cos((a+rot)*R)];
   const rad=d=>RS*(90-d)/(90-DMIN);const L=lst(S.t);const t=loc(S.t);
   c.clearRect(0,0,W,W);c.save();const Z=S.zoom||1;let F=[cx,cy];if(Z>1){if(S.F)F=[S.F[0]*W,S.F[1]*W];else{const [zh0,zd0]=hd(90,0);F=P(zh0,rad(zd0))}const mg=W/(2*Z);F=[Math.min(W-mg,Math.max(mg,F[0])),Math.min(W-mg,Math.max(mg,F[1]))]}self.F=F;self.W=W;c.translate(W/2,W/2);c.scale(Z,Z);c.translate(-F[0],-F[1]);self.tf=(x,y)=>[W/2+Z*(x-F[0]),W/2+Z*(y-F[1])];const LB=[],kz=1/Math.sqrt(Z);
-  // 星圖盤（日期圈）
-  c.fillStyle='#fff3c4';c.strokeStyle='#e0c25a';c.lineWidth=2;c.beginPath();c.arc(cx,cy,RD,0,7);c.fill();c.stroke();
+  // 星圖盤（日期圈）：月份色帶＋每天一刻
+  const RB=RM+RD*.072,MC=['#ffc4d6','#bfe3ff','#c6efc2'],MN=['','一月','二月','三月','四月','五月','六月','七月','八月','九月','十月','十一月','十二月'];
+  c.fillStyle='#13224a';c.beginPath();c.arc(cx,cy,RD,0,7);c.fill();
   const y=t.y;c.textAlign='center';c.textBaseline='middle';
-  for(let m=1;m<=12;m++){const nd=new Date(Date.UTC(y,m,0)).getUTCDate();
-   for(let d=1;d<=nd;d++){const a=L-(lst(mk(y,m,d,0))+.49);const [x1,y1]=P(a,RM);const big=d===1||d%5===0;const [x2,y2]=P(a,RM+(big?RD*.06:RD*.03));c.strokeStyle=m%2?'#b08a2a':'#c25c7a';c.lineWidth=d===1?2:1;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();
-    if(d%5===0&&d<30&&d!==15&&(W>=450||d===5||d===25)){const [tx,ty]=P(a,RM+RD*.072);c.save();c.translate(tx,ty);c.rotate(-(a+rot)*R+Math.PI);c.fillStyle=m%2?'#7a5a10':'#a83c5e';c.font=`700 ${fz(W*.02)}px sans-serif`;c.fillText(d,0,0);c.restore()}
-    if(d===15){const [tx,ty]=P(a,RM+RD*.112);c.fillStyle=m%2?'#7a5a10':'#a83c5e';c.font=`700 ${fz(W*.03)}px sans-serif`;c.fillText(m+'月',tx,ty)}
-    if(!S.target&&d===t.d&&m===t.m){const [px,py]=P(a,RD*.985);c.fillStyle='#de6a8c';c.beginPath();c.arc(px,py,W*.011,0,7);c.fill()}}}
+  const up=(a,tx,ty)=>{c.save();c.translate(tx,ty);const sa=(a+rot)*R;c.rotate(Math.cos(sa)>0?-sa:-sa+Math.PI)};
+  const perDay=2*Math.PI*RM/365.25,allD=perDay*Z*.8>=9,dfs=allD?perDay*.8:fz(W*.02);
+  for(let m=1;m<=12;m++){const nd=new Date(Date.UTC(y,m,0)).getUTCDate();const a0=L-(lst(mk(y,m,1,0))+.49)+.5,a1=L-(lst(mk(y,m+1,1,0))+.49)+.5;const s0=(a0+rot)*R,s1=(a1+rot)*R;
+   const th0=Math.PI/2-s0,th1=th0-wrap(a1-a0)*R;c.fillStyle=MC[(m-1)%3];c.beginPath();c.arc(cx,cy,RD,th0,th1,false);c.arc(cx,cy,RB,th1,th0,true);c.closePath();c.fill();
+   for(let d=1;d<=nd;d++){const a=L-(lst(mk(y,m,d,0))+.49);const big=d%5===0;const [x1,y1]=P(a,RM);const [x2,y2]=P(a,RM+(big||d===1?RD*.028:RD*.016));c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=big||d===1?1.3:.8;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();if(d===1){const [b1,b2]=P(a+.5,RB),[b3,b4]=P(a+.5,RD);c.strokeStyle='#fff';c.lineWidth=1.6;c.beginPath();c.moveTo(b1,b2);c.lineTo(b3,b4);c.stroke()}
+    if(allD||(big&&(W>=450||d%10===5))){const [tx,ty]=P(a,RM+RD*.05);up(a,tx,ty);c.fillStyle=big?'#fff':'#dfe6ff';c.font=`${big?700:400} ${dfs}px sans-serif`;c.fillText(d,0,0);c.restore()}
+    if(d===15){const [tx,ty]=P(L-(lst(mk(y,m,15,0))+.49),(RB+RD)/2);up(a,tx,ty);c.fillStyle='#1b2a55';c.font=`900 ${fz(W*.026)}px sans-serif`;c.fillText(MN[m],0,0);c.restore()}}}
+  c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=1;c.beginPath();c.arc(cx,cy,RB,0,7);c.stroke();
   // 星圖
   const g=c.createRadialGradient(cx,cy,0,cx,cy,RM);g.addColorStop(0,TH().ps[0]);g.addColorStop(1,TH().ps[1]);c.fillStyle=g;c.beginPath();c.arc(cx,cy,RM,0,7);c.fill();
   c.strokeStyle=TH().grid;c.lineWidth=1;for(const d of [60,30,0,-30,-60]){c.beginPath();c.arc(cx,cy,rad(d),0,7);c.stroke()}
@@ -280,11 +285,13 @@ function Planisphere(cv,S,onChange){
   // 方位字
   for(const [k,az] of [['北',0],['東',90],['南',180],['西',270]]){const [H,d]=hd(9,az);const [x,yy]=P(H,rad(d));LB.push({t:k,x,y:yy,sz:fz(W*.045)*Math.max(kz,.7),wt:900,fill:'#ffe36b',pri:0})}
   {const put=[];LB.sort((a,b)=>a.pri-b.pri);c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';for(const l of LB){c.font=`${l.wt} ${l.sz}px sans-serif`;const w=c.measureText(l.t).width,h=l.sz;const bx=[l.x-w/2-1,l.y-h/2,l.x+w/2+1,l.y+h/2];if(put.some(q=>bx[0]<q[2]&&bx[2]>q[0]&&bx[1]<q[3]&&bx[3]>q[1]))continue;put.push(bx);c.lineWidth=Math.max(2,l.sz*.2);c.strokeStyle='rgba(5,10,35,.75)';c.strokeText(l.t,l.x,l.y);c.fillStyle=l.fill;c.fillText(l.t,l.x,l.y)}}
-  // 時刻圈
-  for(let i=0;i<48;i++){const T=i/2,tt=T>=12?T-24:T,a=tt*15.041;const whole=i%2===0;const [x1,y1]=P(a,RM);const [x2,y2]=P(a,RM-(whole?RM*.035:RM*.018));c.strokeStyle=PG().tx;c.lineWidth=whole?2:1;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();
-   if(whole){const night=T>=18||T<=6;const [tx,ty]=P(a,RM*.925);c.fillStyle=night?PG().tx:PG().tx3;c.font=`${night?900:400} ${fz(W*(night?.03:.024))}px sans-serif`;c.fillText(String(T),tx,ty)}}
-  if(S.target){const g=loc(S.target),tt0=g.h+g.mi/60;const a=(tt0>=12?tt0-24:tt0)*15.041;const [x0,y0]=P(a,RM*.955),[x1,y1]=P(a,RD*.99);c.strokeStyle='#e0263f';c.lineWidth=Math.max(2,W*.005);c.lineCap='round';c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();const [ax,ay]=P(a,RM*.965),[bx,by]=P(a-1.8,RM*.93),[cx2,cy2]=P(a+1.8,RM*.93);c.fillStyle='#e0263f';c.beginPath();c.moveTo(ax,ay);c.lineTo(bx,by);c.lineTo(cx2,cy2);c.closePath();c.fill()}
-  else{const tt0=t.h+t.mi/60;const a=(tt0>=12?tt0-24:tt0)*15.041;const [x,yy]=P(a,RM*1.04),[xa,ya]=P(a-2.6,RM*1.1),[xb,yb]=P(a+2.6,RM*1.1);c.fillStyle='#ff5f8f';c.beginPath();c.moveTo(x,yy);c.lineTo(xa,ya);c.lineTo(xb,yb);c.closePath();c.fill()}
+  // 時刻圈：每 10 分一刻，中文時刻
+  const HN=['子夜零時','一時','二時','三時','四時','五時','六時','七時','八時','九時','十時','十一時','正午'];
+  const tg=S.target?loc(S.target):null;
+  for(let i=0;i<144;i++){const T=i/6,tt=T>=12?T-24:T,a=tt*15.041;const k=i%6===0?2:i%3===0?1:0;const [x1,y1]=P(a,RM);const [x2,y2]=P(a,RM-RM*(k===2?.028:k===1?.018:.01));c.strokeStyle=PG().tx;c.lineWidth=k===2?2:1;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();
+   if(k===2){const night=T>=18||T<=6,lb=T===0&&W<450?'零時':HN[T>12?T-12:T];const hot=tg&&tg.h===T;const [tx,ty]=P(a,RM*.935);up(a,tx,ty);c.fillStyle=hot?'#e0263f':night?PG().tx:PG().tx3;c.font=`${night||hot?900:400} ${fz(W*(T===0?.021:night?.024:.02))}px sans-serif`;c.fillText(lb,0,0);c.restore()}}
+  if(S.target){const g=loc(S.target),tt0=g.h+g.mi/60;const a=(tt0>=12?tt0-24:tt0)*15.041;const [x0,y0]=P(a,RM*.972),[x1,y1]=P(a,RD*.99);c.strokeStyle='#e0263f';c.lineWidth=Math.max(2,W*.005);c.lineCap='round';c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();const [ax,ay]=P(a,RM*.975),[bx,by]=P(a-1.6,RM*.945),[cx2,cy2]=P(a+1.6,RM*.945);c.fillStyle='#e0263f';c.beginPath();c.moveTo(ax,ay);c.lineTo(bx,by);c.lineTo(cx2,cy2);c.closePath();c.fill()}
+  else{const tt0=t.h+t.mi/60;const a=(tt0>=12?tt0-24:tt0)*15.041;const [x0,y0]=P(a,RM*.975),[x1,y1]=P(a,RB);c.strokeStyle='#ff4f86';c.lineWidth=Math.max(2,W*.004);c.lineCap='round';c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();const [ax,ay]=P(a,RM*.978),[bx,by]=P(a-1.5,RM*.95),[cx2,cy2]=P(a+1.5,RM*.95);c.fillStyle='#ff4f86';c.beginPath();c.moveTo(ax,ay);c.lineTo(bx,by);c.lineTo(cx2,cy2);c.closePath();c.fill()}
   c.fillStyle=PG().tx;c.font=`700 ${fz(W*.022)}px sans-serif`;const [hx,hy]=P(180,RM*.84);c.fillText('時刻',hx,hy);c.restore();
  };
  self.setFace=f=>{rotT=FACE[f];S.F=null;if(matchMedia('(prefers-reduced-motion: reduce)').matches){rot=rotT;self.draw();return}const r0=rot;let d=wrap(rotT-r0);const t0=performance.now();cancelAnimationFrame(anim);const st=n=>{const k=Math.min(1,(n-t0)/600);rot=r0+d*(1-Math.pow(1-k,3));self.draw();if(k<1)anim=requestAnimationFrame(st);else rot=rotT};anim=requestAnimationFrame(st)};
