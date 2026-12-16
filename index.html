@@ -181,7 +181,7 @@ th{background:var(--hd);color:var(--tx)}
 <div class="two" style="margin-top:10px">
 <div><div class="pswrap"><canvas id="psGame" class="cv"></canvas></div><div class="row zoom" data-z="G" style="justify-content:center;margin-top:6px"><span class="lab">放大窗口</span><button data-zz="-">－</button><button data-zz="1">1 倍</button><button data-zz="+">＋</button></div></div>
 <div><div id="gSkyBox" style="display:none"><div class="row" style="margin-bottom:6px"><span class="lab">驗證：真正的天空</span><span id="gSkyTitle"></span></div><canvas id="skyGame" class="cv"></canvas></div>
-<p class="hint" id="gTip">自己轉動左邊的星座盤找答案。答完後，這裡會出現真正的天空讓你驗證。</p></div>
+<p class="hint" id="gTip">用手指轉動左邊的星座盤，把題目的日期轉到紅線上，再看窗口找答案。答完後，這裡會出現真正的天空讓你驗證。</p></div>
 </div>
 </div>
 </section>
@@ -259,7 +259,7 @@ function Planisphere(cv,S,onChange){
    for(let d=1;d<=nd;d++){const a=L-(lst(mk(y,m,d,0))+.49);const [x1,y1]=P(a,RM);const big=d===1||d%5===0;const [x2,y2]=P(a,RM+(big?RD*.06:RD*.03));c.strokeStyle=m%2?'#b08a2a':'#c25c7a';c.lineWidth=d===1?2:1;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();
     if(d%5===0&&d<30&&d!==15&&(W>=450||d===5||d===25)){const [tx,ty]=P(a,RM+RD*.072);c.save();c.translate(tx,ty);c.rotate(-(a+rot)*R+Math.PI);c.fillStyle=m%2?'#7a5a10':'#a83c5e';c.font=`700 ${fz(W*.02)}px sans-serif`;c.fillText(d,0,0);c.restore()}
     if(d===15){const [tx,ty]=P(a,RM+RD*.112);c.fillStyle=m%2?'#7a5a10':'#a83c5e';c.font=`700 ${fz(W*.03)}px sans-serif`;c.fillText(m+'月',tx,ty)}
-    if(d===t.d&&m===t.m){const [px,py]=P(a,RD*.985);c.fillStyle='#de6a8c';c.beginPath();c.arc(px,py,W*.011,0,7);c.fill()}}}
+    if(!S.target&&d===t.d&&m===t.m){const [px,py]=P(a,RD*.985);c.fillStyle='#de6a8c';c.beginPath();c.arc(px,py,W*.011,0,7);c.fill()}}}
   // 星圖
   const g=c.createRadialGradient(cx,cy,0,cx,cy,RM);g.addColorStop(0,TH().ps[0]);g.addColorStop(1,TH().ps[1]);c.fillStyle=g;c.beginPath();c.arc(cx,cy,RM,0,7);c.fill();
   c.strokeStyle=TH().grid;c.lineWidth=1;for(const d of [60,30,0,-30,-60]){c.beginPath();c.arc(cx,cy,rad(d),0,7);c.stroke()}
@@ -283,7 +283,8 @@ function Planisphere(cv,S,onChange){
   // 時刻圈
   for(let i=0;i<48;i++){const T=i/2,tt=T>=12?T-24:T,a=tt*15.041;const whole=i%2===0;const [x1,y1]=P(a,RM);const [x2,y2]=P(a,RM-(whole?RM*.035:RM*.018));c.strokeStyle=PG().tx;c.lineWidth=whole?2:1;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();
    if(whole){const night=T>=18||T<=6;const [tx,ty]=P(a,RM*.925);c.fillStyle=night?PG().tx:PG().tx3;c.font=`${night?900:400} ${fz(W*(night?.03:.024))}px sans-serif`;c.fillText(String(T),tx,ty)}}
-  {const tt0=t.h+t.mi/60;const a=(tt0>=12?tt0-24:tt0)*15.041;const [x,yy]=P(a,RM*1.04),[xa,ya]=P(a-2.6,RM*1.1),[xb,yb]=P(a+2.6,RM*1.1);c.fillStyle='#ff5f8f';c.beginPath();c.moveTo(x,yy);c.lineTo(xa,ya);c.lineTo(xb,yb);c.closePath();c.fill()}
+  if(S.target){const g=loc(S.target),tt0=g.h+g.mi/60;const a=(tt0>=12?tt0-24:tt0)*15.041;const [x0,y0]=P(a,RM*.955),[x1,y1]=P(a,RD*.99);c.strokeStyle='#e0263f';c.lineWidth=Math.max(2,W*.005);c.lineCap='round';c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();const [ax,ay]=P(a,RM*.965),[bx,by]=P(a-1.8,RM*.93),[cx2,cy2]=P(a+1.8,RM*.93);c.fillStyle='#e0263f';c.beginPath();c.moveTo(ax,ay);c.lineTo(bx,by);c.lineTo(cx2,cy2);c.closePath();c.fill()}
+  else{const tt0=t.h+t.mi/60;const a=(tt0>=12?tt0-24:tt0)*15.041;const [x,yy]=P(a,RM*1.04),[xa,ya]=P(a-2.6,RM*1.1),[xb,yb]=P(a+2.6,RM*1.1);c.fillStyle='#ff5f8f';c.beginPath();c.moveTo(x,yy);c.lineTo(xa,ya);c.lineTo(xb,yb);c.closePath();c.fill()}
   c.fillStyle=PG().tx;c.font=`700 ${fz(W*.022)}px sans-serif`;const [hx,hy]=P(180,RM*.84);c.fillText('時刻',hx,hy);c.restore();
  };
  self.setFace=f=>{rotT=FACE[f];S.F=null;if(matchMedia('(prefers-reduced-motion: reduce)').matches){rot=rotT;self.draw();return}const r0=rot;let d=wrap(rotT-r0);const t0=performance.now();cancelAnimationFrame(anim);const st=n=>{const k=Math.min(1,(n-t0)/600);rot=r0+d*(1-Math.pow(1-k,3));self.draw();if(k<1)anim=requestAnimationFrame(st);else rot=rotT};anim=requestAnimationFrame(st)};
@@ -346,9 +347,9 @@ function starInfo(h,t){const s=star(h);const [al,az]=altaz(s[0],s[1],lst(t));con
 
 /* ---------- 控制列 ---------- */
 function Controls(box,S,onChange,opt={}){
- const face=opt.face!==false,tog=opt.toggles!==false;
- box.innerHTML=`<div class="row"><span class="lab">日期</span><select class="pick" data-s="m" aria-label="月">${Array.from({length:12},(_,i)=>`<option value="${i+1}">${i+1} 月</option>`).join('')}</select><select class="pick" data-s="d" aria-label="日"></select><span class="wk" data-v="w"></span></div>
- <div class="row" style="margin-top:6px"><span class="lab">時刻</span><select class="pick" data-s="h" aria-label="幾點">${Array.from({length:24},(_,h)=>`<option value="${h}">${h<5?'凌晨':h<12?'上午':h<18?'下午':'晚上'} ${h%12===0?12:h%12} 點</option>`).join('')}</select><select class="pick" data-s="n" aria-label="幾分">${Array.from({length:12},(_,i)=>`<option value="${i*5}">${String(i*5).padStart(2,'0')} 分</option>`).join('')}</select></div>
+ const face=opt.face!==false,tog=opt.toggles!==false,dt=opt.dt!==false;
+ box.innerHTML=`<div${dt?'':' hidden'}><div class="row"><span class="lab">日期</span><select class="pick" data-s="m" aria-label="月">${Array.from({length:12},(_,i)=>`<option value="${i+1}">${i+1} 月</option>`).join('')}</select><select class="pick" data-s="d" aria-label="日"></select><span class="wk" data-v="w"></span></div>
+ <div class="row" style="margin-top:6px"><span class="lab">時刻</span><select class="pick" data-s="h" aria-label="幾點">${Array.from({length:24},(_,h)=>`<option value="${h}">${h<5?'凌晨':h<12?'上午':h<18?'下午':'晚上'} ${h%12===0?12:h%12} 點</option>`).join('')}</select><select class="pick" data-s="n" aria-label="幾分">${Array.from({length:12},(_,i)=>`<option value="${i*5}">${String(i*5).padStart(2,'0')} 分</option>`).join('')}</select></div></div>
  ${face?`<div class="row" style="margin-top:6px"><span class="lab">面向</span>${['北','東','南','西'].map(f=>`<button data-f="${f}">${f}方</button>`).join('')}${opt.dome?'<button data-f="全">全天</button>':''}</div>`:''}
  ${tog?`<div class="row" style="margin-top:6px">${[['lines','星座連線'],['cname','星座名稱'],['names','亮星名稱'],['aster','季節大三角']].map(([k,l])=>`<label class="chk"><input type="checkbox" data-k="${k}" ${S[k]!==false&&!(k==='aster'&&!S.aster)?'checked':''}>${l}</label>`).join('')}</div><div class="row" style="margin-top:6px"><span class="lab">星空配色</span><button data-th="night">黑黃白</button><button data-th="blue">藍色彩色</button></div><div class="row" style="margin-top:6px"><span class="lab">網頁底色</span><button data-pg="blue">粉藍</button><button data-pg="moran">莫蘭迪</button><button data-pg="green">綠白</button></div>`:''}`;
  const sync=()=>{{const t=loc(S.t);const sm=box.querySelector('[data-s=m]'),sd=box.querySelector('[data-s=d]'),nd=new Date(Date.UTC(t.y,t.m,0)).getUTCDate();sm.value=t.m;if(sd.options.length!==nd)sd.innerHTML=Array.from({length:nd},(_,i)=>`<option value="${i+1}">${i+1} 日</option>`).join('');sd.value=t.d;box.querySelector('[data-v=w]').textContent='星期'+WK[t.w];box.querySelector('[data-s=h]').value=t.h;box.querySelector('[data-s=n]').value=Math.floor(t.mi/5)*5}box.querySelectorAll('[data-f]').forEach(b=>b.classList.toggle('sel',b.dataset.f===(S.dome?'全':S.face)));box.querySelectorAll('[data-th]').forEach(b=>b.classList.toggle('sel',b.dataset.th===THEME));box.querySelectorAll('[data-pg]').forEach(b=>b.classList.toggle('sel',b.dataset.pg===PAGE))};
@@ -446,15 +447,31 @@ document.getElementById('polarMonths').innerHTML=Array.from({length:12},(_,i)=>`
 function pSync(){document.querySelectorAll('#polarMonths button').forEach(b=>b.classList.toggle('sel',+b.dataset.m===loc(SP.t).m))}
 function line(a,b,k){return [a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k]}
 function inter(p1,p2,p3,p4){const d=(p1[0]-p2[0])*(p3[1]-p4[1])-(p1[1]-p2[1])*(p3[0]-p4[0]);if(Math.abs(d)<1e-9)return null;const t=((p1[0]-p3[0])*(p3[1]-p4[1])-(p1[1]-p3[1])*(p3[0]-p4[0]))/d;return line(p1,p2,t)}
-skyP.extra=(c,P,W)=>{if(!pMode)return;const pol=P(star(11767));c.lineWidth=3;c.strokeStyle='#ff8fb1';c.fillStyle='#ff8fb1';
- const ring=q=>{if(q){c.beginPath();c.arc(q[0],q[1],W*.022,0,7);c.stroke()}};
- if(pMode==='dip'){const a=P(star(53910)),b=P(star(54061));if(!a||!b){return}ring(a);ring(b);const end=line(a,b,1+4.6*pK);c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(end[0],end[1]);c.stroke();if(pK>=1&&pol){c.strokeStyle='#ffe36b';ring(pol)}}
- else{const s=[746,3179,4427,6686,8886].map(h=>P(star(h)));if(s.some(x=>!x))return;const X=inter(s[0],s[1],s[4],s[3]);if(!X)return;c.setLineDash([6,5]);c.beginPath();c.moveTo(s[0][0],s[0][1]);c.lineTo(X[0],X[1]);c.moveTo(s[4][0],s[4][1]);c.lineTo(X[0],X[1]);c.stroke();c.setLineDash([]);ring(s[2]);c.beginPath();c.arc(X[0],X[1],5,0,7);c.fill();
-  const tgt=pol||line(X,s[2],5);const d=Math.hypot(tgt[0]-X[0],tgt[1]-X[1])/Math.hypot(s[2][0]-X[0],s[2][1]-X[1]);const end=line(X,s[2],1+(d-1)*pK);c.beginPath();c.moveTo(X[0],X[1]);c.lineTo(end[0],end[1]);c.stroke();if(pK>=1&&pol){c.strokeStyle='#ffe36b';ring(pol)}}};
+const V3=r=>{const a=r[0]*R,b=r[1]*R;return [Math.cos(b)*Math.cos(a),Math.cos(b)*Math.sin(a),Math.sin(b)]};
+const dot3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const nrm=a=>{const l=Math.hypot(a[0],a[1],a[2]);return [a[0]/l,a[1]/l,a[2]/l]};
+const RD3=v=>[((Math.atan2(v[1],v[0])/R)+360)%360,Math.asin(Math.max(-1,Math.min(1,v[2])))/R];
+// 沿著天球上的大圓延長：從 A 經過 B，到最接近北極星的地方
+function arcTo(A,B){const n=nrm(crs(A,B)),T=crs(n,A);const th=Math.acos(Math.max(-1,Math.min(1,dot3(A,B))));const Pv=V3(star(11767));const ph=Math.atan2(dot3(Pv,T),dot3(Pv,A));return {th,ph,at:f=>RD3([A[0]*Math.cos(f)+T[0]*Math.sin(f),A[1]*Math.cos(f)+T[1]*Math.sin(f),A[2]*Math.cos(f)+T[2]*Math.sin(f)])}}
+function casX(){const c=[746,3179,4427,6686,8886].map(h=>V3(star(h)));let X=nrm(crs(crs(c[0],c[1]),crs(c[4],c[3])));if(dot3(X,c[2])<0)X=X.map(x=>-x);return X}
+skyP.extra=(c,P,W)=>{if(!pMode)return;const pol=P(star(11767));c.lineWidth=3;c.strokeStyle='#ff8fb1';c.fillStyle='#ff8fb1';c.lineCap='round';
+ const ring=(q,r)=>{if(q){c.beginPath();c.arc(q[0],q[1],r||W*.022,0,7);c.stroke()}};
+ const arc=(g,f0,f1)=>{c.beginPath();let on=false;const n=Math.max(2,Math.ceil(Math.abs(f1-f0)/R*3));for(let i=0;i<=n;i++){const q=P(g.at(f0+(f1-f0)*i/n));if(!q){on=false;continue}on?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]);on=true}c.stroke()};
+ const ticks=(g,f0,step,upto)=>{for(let k=1;f0+k*step<=upto+step*.15;k++){const q=P(g.at(f0+k*step));if(!q)continue;c.beginPath();c.arc(q[0],q[1],W*.007,0,7);c.fill();c.font=`700 ${fz(W*.02)}px sans-serif`;c.textAlign='left';c.textBaseline='middle';c.lineWidth=3;c.strokeStyle='rgba(5,10,35,.8)';c.strokeText(k,q[0]+W*.012,q[1]);c.fillText(k,q[0]+W*.012,q[1]);c.lineWidth=3;c.strokeStyle='#ff8fb1'}};
+ let g,from,base;
+ if(pMode==='dip'){const a=P(star(53910)),b=P(star(54061));if(!a||!b)return;ring(a);ring(b);g=arcTo(V3(star(53910)),V3(star(54061)));from=g.th;base=g.th}
+ else{const s=[746,3179,4427,6686,8886].map(h=>P(star(h)));if(s.some(x=>!x))return;const Xv=casX();const X=P(RD3(Xv));if(!X)return;
+  const c1=[746,3179].map(h=>V3(star(h))),c2=[8886,6686].map(h=>V3(star(h)));const g1=arcTo(c1[0],c1[1]),g2=arcTo(c2[0],c2[1]);
+  const f1=Math.atan2(dot3(Xv,crs(nrm(crs(c1[0],c1[1])),c1[0])),dot3(Xv,c1[0])),f2=Math.atan2(dot3(Xv,crs(nrm(crs(c2[0],c2[1])),c2[0])),dot3(Xv,c2[0]));
+  c.setLineDash([6,5]);arc(g1,0,f1);arc(g2,0,f2);c.setLineDash([]);ring(s[2]);c.beginPath();c.arc(X[0],X[1],5,0,7);c.fill();
+  g=arcTo(Xv,V3(star(4427)));from=0;base=g.th}
+ const end=from+(g.ph-from)*pK;arc(g,from,end);ticks(g,g.th,base,end);
+ if(pK>=1&&pol){c.lineWidth=3.5;c.strokeStyle='#ffe36b';ring(pol,W*.03)}};
 function pRun(m){const L=lst(SP.t);const h=m==='dip'?[53910,54061]:[746,3179,4427,6686,8886];const low=h.filter(x=>altaz(star(x)[0],star(x)[1],L)[0]<2);
  if(low.length){pMode=null;skyP.draw();document.getElementById('polarInfo').innerHTML=`<span class="bad">這個時候${m==='dip'?'北斗七星':'仙后座'}${low.length===h.length?'在地平線下':'有星星在地平線下'}，看不完整。</span>換另一種找法，或換一個月份試試。`;return}
  pMode=m;pK=0;const t1=performance.now();const red=matchMedia('(prefers-reduced-motion: reduce)').matches;cancelAnimationFrame(pAnim);const st=n=>{pK=red?1:Math.min(1,(n-t1)/1800);skyP.draw();if(pK<1)pAnim=requestAnimationFrame(st);else pTxt()};pAnim=requestAnimationFrame(st);
- document.getElementById('polarInfo').innerHTML=m==='dip'?'北斗七星：從勺口的<b>天璇</b>往<b>天樞</b>連線，向外延長大約 <b>5 倍</b>的距離……':'仙后座：把 W 兩邊的線延長，交會在一點，再從交點穿過中間的<b>策</b>，延長大約 <b>5 倍</b>……'}
+ document.getElementById('polarInfo').innerHTML=m==='dip'?'北斗七星：從勺口的<b>天璇</b>往<b>天樞</b>連線，向外延長大約 <b>5 倍</b>的距離（粉紅點是一段一段的長度，數數看）……':'仙后座：把 W 兩邊的線延長，交會在一點，再從交點穿過中間的<b>策</b>，再延長大約 <b>5 倍</b>交點到策的距離（數數粉紅點）……'}
 function pTxt(){const s=star(11767);const [al,az]=altaz(s[0],s[1],lst(SP.t));document.getElementById('polarInfo').innerHTML+=`<br>找到了！<b>北極星</b>在<b>${dir4(az)}方</b>，高度角約 <b>${Math.round(al)}°</b>（${fist(al)}）。`}
 document.getElementById('polarMonths').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SP.t=mk(t0.y,+b.dataset.m,15,21);pMode=null;pSync();skyP.draw();document.getElementById('polarInfo').innerHTML=`${b.dataset.m}月15日晚上 9 點的北方天空。看看北斗七星和仙后座，哪一個比較高？`});
 document.getElementById('pDip').onclick=()=>pRun('dip');document.getElementById('pCas').onclick=()=>pRun('cas');document.getElementById('pClear').onclick=()=>{pMode=null;skyP.draw()};
@@ -471,8 +488,8 @@ function randT(){const y=t0.y,m=1+rnd(12),d=1+rnd(28),h=pick([19,20,21,22]);retu
 const posOf=(h,t)=>{const s=star(h);return altaz(s[0],s[1],lst(t))};
 const LV=['轉星座盤','找方位','看得到嗎','高度角','東升西落','找北極星'];
 function gen(lv){const V=Math.random();for(let k=0;k<3000;k++){const t=randT(),when=`${dstr(t)}${hstr(t)}`;
- if(lv===0){return {t,q:`把星座盤轉到「${when}」，再按「我轉好了」。`,check:true,face:'南'}}
- if(lv===1){const [n,h]=pick(TGT);const [al,az]=posOf(h,t);const c=Math.round(az/90)%4;if(al<15||al>70||Math.abs(wrap(az-c*90))>22)continue;return {t,q:`${when}，${n}在哪個方位的天空？`,o:['東方','南方','西方','北方'],a:['北方','東方','南方','西方'][c],face:dir4(az),tip:'先把星座盤轉到題目的日期和時刻，看看它靠近窗口哪一個方位字。記得星座盤上東西是相反的。'}}
+ if(lv===0){return {t,q:`紅線指著「${hstr(t)}」。轉動星座盤，把「${dstr(t)}」轉到紅線上，再按「我轉好了」。`,check:true,face:'南'}}
+ if(lv===1){const [n,h]=pick(TGT);const [al,az]=posOf(h,t);const c=Math.round(az/90)%4;if(al<15||al>70||Math.abs(wrap(az-c*90))>22)continue;return {t,q:`${when}，${n}在哪個方位的天空？`,o:['東方','南方','西方','北方'],a:['北方','東方','南方','西方'][c],face:dir4(az),tip:'先把題目的日期轉到紅線上，看看它靠近窗口哪一個方位字。記得星座盤上東西是相反的。'}}
  if(lv===2){const [n,h]=pick(TGT);const [al,az]=posOf(h,t);if(al>-10&&al<15)continue;return {t,q:`${when}，在嘉義抬頭看得到${n}嗎？`,o:['看得到','看不到'],a:al>0?'看得到':'看不到',face:al>0?dir4(az):'南',tip:'窗口裡面的星星才看得到；被外盤蓋住的，在地平線下面。'}}
  if(lv===3){const [n,h]=pick(TGT);const [al,az]=posOf(h,t);if(al<5||[30,60].some(b=>Math.abs(al-b)<5))continue;return {t,q:`${when}，${n}的高度角大約是多少？`,o:['0°～30°（低空）','30°～60°（半空）','60°～90°（接近頭頂）'],a:al<30?'0°～30°（低空）':al<60?'30°～60°（半空）':'60°～90°（接近頭頂）',face:dir4(az),tip:'窗口邊緣是地平線 0°，中心十字是天頂 90°，兩圈虛線是 30° 和 60°。'}}
  if(lv===4){if(V<.2){return {t,q:`${when}，北極星在北方。再過 2 小時，北極星的位置會怎樣？`,o:['幾乎不動','往上升高','往下落'],a:'幾乎不動',face:'北',tip:'北方的星星都繞著北極星轉，北極星自己幾乎不動。'}}
@@ -482,21 +499,22 @@ function gen(lv){const V=Math.random();for(let k=0;k<3000;k++){const t=randT(),w
   const [a1]=posOf(59774,t),[a2]=posOf(4427,t);let ans;if(a1>25&&a2<8)ans='北斗七星';else if(a2>25&&a1<8)ans='仙后座';else continue;return {t,q:`${when}，面向北方，用北斗七星還是仙后座找北極星比較好？`,o:['北斗七星','仙后座'],a:ans,face:'北',tip:'轉好星座盤，看看哪一個星座在窗口裡、比較高。'}}}
  return gen(lv)}
 const SG={t:0,face:'南',lines:true,cname:true,names:true};const psG=Planisphere(document.getElementById('psGame'),SG,()=>{ctlG.sync();psG.draw()});
-const ctlG=Controls(document.getElementById('ctlGame'),SG,why=>{if(why==='face')psG.setFace(SG.face);else psG.draw()},{toggles:false,now:false});
+const ctlG=Controls(document.getElementById('ctlGame'),SG,why=>{if(why==='face')psG.setFace(SG.face);else psG.draw()},{toggles:false,dt:false});
+const offMin=()=>wrap(lst(SG.t)-lst(cur.t))/15.041*60;
 let skyG=null;const SGv={t:0,face:'南',lines:true,cname:true,names:true};
 let lv=0,cur=null,answered=false;const passed=new Set();
 function startTime(target){let t;do{t=randT()}while(Math.abs(t-target)<20*86400000);return t}
-function load(newQ){if(newQ||!cur||cur.lv!==lv){cur=gen(lv);cur.lv=lv}answered=false;SG.t=startTime(cur.t);SG.face='南';psG.setFace('南');ctlG.sync();psG.draw();
+function load(newQ){if(newQ||!cur||cur.lv!==lv){cur=gen(lv);cur.lv=lv}answered=false;SG.t=startTime(cur.t);SG.target=cur.t;SG.zoom=1;SG.F=null;SG.face='南';psG.setFace('南');ctlG.sync();psG.draw();
  document.getElementById('lvBar').innerHTML=LV.map((n,i)=>`<span class="${i===lv?'cur':passed.has(i)?'done':''}">${i+1} ${n}</span>`).join('');
  document.getElementById('gQ').textContent=`第 ${lv+1} 關：${cur.q}`;
  document.getElementById('gOpts').innerHTML=cur.check?'<button class="main" data-ok="1">我轉好了</button>':cur.o.map(o=>`<button data-o="${esc(o)}">${esc(o)}</button>`).join('');
  document.getElementById('gFb').innerHTML='';document.getElementById('gSkyBox').style.display='none';document.getElementById('gTip').style.display=''}
 function reveal(){const box=document.getElementById('gSkyBox');box.style.display='';document.getElementById('gTip').style.display='none';SGv.t=cur.t;SGv.face=cur.face;document.getElementById('gSkyTitle').textContent=`${tstr(cur.t)}・面向${cur.face}方`;if(!skyG){skyG=Sky(document.getElementById('skyGame'),SGv,'pan');ALL.push(skyG.draw)}requestAnimationFrame(()=>skyG.draw())}
 document.getElementById('gOpts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.ok){const ok=Math.abs(SG.t-cur.t)<=20*60000;addRec('闖關 1 轉星座盤',cur.q,`${dstr(SG.t)}${hstr(SG.t)}`,`${dstr(cur.t)}${hstr(cur.t)}`);REC[REC.length-1].ok=ok;REC[REC.length-1].cor=`${dstr(cur.t)}${hstr(cur.t)}`;renderRec();
+ if(b.dataset.ok){const off=offMin(),ok=Math.abs(off)<=20;addRec('闖關 1 轉星座盤',cur.q,ok?'對準了':`差約 ${Math.round(Math.abs(off))} 分鐘`,`${dstr(cur.t)}${hstr(cur.t)}`);REC[REC.length-1].ok=ok;REC[REC.length-1].cor=`${dstr(cur.t)}${hstr(cur.t)}`;renderRec();
   if(ok){passed.add(lv);answered=true;document.getElementById('gFb').innerHTML='<span class="ok">⭕ 轉對了！</span>日期和時刻對準了，窗口裡就是那時的星空。按「下一關」繼續。';reveal()}
-  else{const d=Math.round((SG.t-cur.t)/3600000*10)/10;document.getElementById('gFb').innerHTML=`<span class="bad">❌ 還沒對準。</span>${Math.abs(d)>24?'先用「◀ 月」「日 ▶」把日期調對。':'日期快對了，'+(d>0?'時刻太晚了，往回轉一點。':'時刻太早了，再往後轉一點。')}`}return}
- if(answered)return;const ans=b.dataset.o;const ok=ans===cur.a;document.querySelectorAll('#gOpts button').forEach(x=>x.classList.toggle('sel',x===b));addRec(`闖關 ${lv+1} ${LV[lv]}`,cur.q,ans,cur.a);
+  else{const h=Math.abs(off)/60;document.getElementById('gFb').innerHTML=`<span class="bad">❌ 還沒對準。</span>${h>=1?`還差大約 ${Math.round(h)} 小時，也就是日期圈上大約 ${Math.round(h*15)} 天的距離。`:'很接近了，再轉一點點。'}星空要往<b>${off>0?'順時針':'逆時針'}</b>方向轉。先在日期圈找到「${dstr(cur.t)}」，再把它轉到紅線上。`}return}
+ if(answered)return;if(lv>=1&&lv<=4&&Math.abs(offMin())>30){document.getElementById('gFb').innerHTML=`<span class="bad">先轉星座盤：</span>把日期圈上的「${dstr(cur.t)}」轉到紅線上，窗口裡就是那時的星空，再作答。`;return}const ans=b.dataset.o;const ok=ans===cur.a;document.querySelectorAll('#gOpts button').forEach(x=>x.classList.toggle('sel',x===b));addRec(`闖關 ${lv+1} ${LV[lv]}`,cur.q,ans,cur.a);
  if(ok){answered=true;passed.add(lv);document.getElementById('gFb').innerHTML=`<span class="ok">⭕ 答對了！</span>右邊是真正的天空，對照看看。`;reveal();document.getElementById('lvBar').querySelectorAll('span')[lv].className='cur done'}
  else document.getElementById('gFb').innerHTML=`<span class="bad">❌ 再想想。</span>${cur.tip}`});
 document.getElementById('gPrev').onclick=()=>{if(lv>0){lv--;load(true)}};
